@@ -52,3 +52,8 @@ extension DrinkType {
     }
 }
 
+extension DrinkEvent {
+    func autorDisplay(currentUserId: UUID) -> String {
+        userId == currentUserId ? "Yo" : userId.uuidString
+    }
+}

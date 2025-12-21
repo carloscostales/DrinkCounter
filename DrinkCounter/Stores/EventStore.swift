@@ -19,6 +19,9 @@ final class EventStore: ObservableObject {
 
     init() {
         cargar()
+        Task {
+            await fetchRemoteEvents()
+        }
     }
 
     // MARK: - Public API
@@ -54,6 +57,41 @@ final class EventStore: ObservableObject {
                 print("❌ Supabase insert error:", error)
             }
         }
+    }
+
+    // MARK: - Remote fetch (Supabase)
+
+    @MainActor
+    func fetchRemoteEvents() async {
+        do {
+            let response: [SupabaseDrinkEventDTO] = try await supabase
+                .from("drink_events")
+                .select()
+                .eq("group_id", value: identity.groupId)
+                .execute()
+                .value
+
+            let remoteEvents = response.compactMap { $0.toDrinkEvent() }
+
+            merge(remoteEvents: remoteEvents)
+        } catch {
+            print("❌ Supabase fetch error:", error)
+        }
+    }
+
+    private func merge(remoteEvents: [DrinkEvent]) {
+        var merged = Dictionary(uniqueKeysWithValues: eventos.map { ($0.id, $0) })
+
+        for event in remoteEvents {
+            merged[event.id] = event
+        }
+
+        let result = Array(merged.values)
+            .filter { $0.groupId == identity.groupId }
+            .sorted { $0.fecha > $1.fecha }
+
+        eventos = result
+        persistir()
     }
 
     func cargar() {

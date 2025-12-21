@@ -156,6 +156,9 @@ struct ContentView: View {
                         Text(evento.fecha, style: .time)
                             .font(.caption)
                             .foregroundStyle(.secondary)
+                        Text("Autor: \(evento.autorDisplay(currentUserId: identity.userId))")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
                     }
 
                     Spacer()

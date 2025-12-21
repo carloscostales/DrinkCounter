@@ -59,5 +59,14 @@ final class IdentityStore {
     func joinGroup(id: String) {
         defaults?.set(id, forKey: groupIdKey)
     }
+    
+    func isCurrentUser(_ userId: UUID) -> Bool {
+        return self.userId == userId
+    }
+    
+    func isCurrentUser(_ userId: String) -> Bool {
+        guard let uuid = UUID(uuidString: userId) else { return false }
+        return self.userId == uuid
+    }
 }
 
