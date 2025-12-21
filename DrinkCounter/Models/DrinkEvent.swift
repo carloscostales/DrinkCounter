@@ -22,17 +22,17 @@ struct DrinkEvent: Codable, Identifiable {
 ///
 /// NOTE: The raw string values must match the values expected by your backend (Supabase `drink_events.tipo`).
 public enum DrinkType: String, Codable, CaseIterable, Sendable {
-    case water
-    case coffee
-    case tea
-    case soda
-    case juice
     case beer
     case wine
     case cocktail
-    case energy
-    case milk
-    case other
+    case water
+    case coffee
+    //case tea
+    //case soda
+    //case juice
+    //case energy
+    //case milk
+    //case other
 }
 extension DrinkType {
     var icono: String {
@@ -40,14 +40,14 @@ extension DrinkType {
         case .beer: return "🍺"
         case .wine: return "🍷"
         case .cocktail: return "🥃"
-        case .soda: return "🥤"
         case .water: return "💧"
-        case .juice: return "🧃"
         case .coffee: return "☕️"
-        case .tea: return "🫖"
-        case .energy: return "⚡️"
-        case .milk: return "🥛"
-        case .other: return "🍹"
+        //case .soda: return "🥤"
+        //case .juice: return "🧃"
+        //case .tea: return "🫖"
+        //case .energy: return "⚡️"
+        //case .milk: return "🥛"
+        //case .other: return "🍹"
         }
     }
 }

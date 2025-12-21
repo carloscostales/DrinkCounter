@@ -27,13 +27,19 @@ final class EventStore: ObservableObject {
     // MARK: - Public API
 
     func add(tipo: DrinkType, origen: String) {
+        guard let userId = identity.userId else {
+            print("❌ Missing identity: userId is nil; cannot add event")
+            return
+        }
+        
+        let groupId = identity.groupId
         let event = DrinkEvent(
             id: UUID(),
             fecha: Date(),
             tipo: tipo,
             origen: origen,
-            userId: identity.userId,
-            groupId: identity.groupId
+            userId: userId,
+            groupId: groupId
         )
 
         eventos.append(event)
@@ -146,3 +152,4 @@ final class EventStore: ObservableObject {
         }
     }
 }
+
