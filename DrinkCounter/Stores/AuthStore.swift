@@ -115,7 +115,10 @@ final class AuthStore: ObservableObject {
 
     func logout() async throws {
         try await client.auth.signOut()
+        
         IdentityStore.shared.clearUser()
+        EventStore.shared.reset()
+        
         state = .unauthenticated
     }
 }

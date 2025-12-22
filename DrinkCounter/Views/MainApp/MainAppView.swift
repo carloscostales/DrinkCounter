@@ -3,6 +3,7 @@ import SwiftUI
 struct MainAppView: View {
     @StateObject private var eventStore = EventStore.shared
     @StateObject private var authStore = AuthStore.shared
+    @StateObject private var identityStore = IdentityStore.shared
 
     var body: some View {
         TabView {
@@ -11,6 +12,10 @@ struct MainAppView: View {
                     Label("Bebidas", systemImage: "wineglass")
                 }
 
+            LeaderboardView()
+                .tabItem {
+                    Label("Clasificación", systemImage: "trophy")
+                }
             SummaryView()
                 .tabItem {
                     Label("Resumen", systemImage: "chart.bar")
@@ -23,5 +28,6 @@ struct MainAppView: View {
         }
         .environmentObject(eventStore)
         .environmentObject(authStore)
+        .environmentObject(identityStore)
     }
 }

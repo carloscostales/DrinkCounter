@@ -1,10 +1,3 @@
-//
-//  EventStore.swift
-//  DrinkCounter
-//
-//  Created by Carlos Costales on 16/12/25.
-//
-
 import Foundation
 import Combine
 import WidgetKit
@@ -13,7 +6,9 @@ import Supabase
 final class EventStore: ObservableObject {
     static let shared = EventStore()
     
-    @Published private(set) var eventos: [DrinkEvent] = []
+    @Published private(set) var events: [DrinkEvent] = []
+    @Published private(set) var isLoading = false
+    @Published private(set) var error: String?
     private let identity = IdentityStore.shared
     private let supabase = SupabaseClientStore.shared.client
 
@@ -44,7 +39,7 @@ final class EventStore: ObservableObject {
             groupId: groupId
         )
 
-        eventos.append(event)
+        events.append(event)
         persistir()
 
         // Insert remoto (modo grupo online - Supabase)
@@ -88,7 +83,7 @@ final class EventStore: ObservableObject {
     }
 
     private func merge(remoteEvents: [DrinkEvent]) {
-        var merged = Dictionary(uniqueKeysWithValues: eventos.map { ($0.id, $0) })
+        var merged = Dictionary(uniqueKeysWithValues: events.map { ($0.id, $0) })
 
         for event in remoteEvents {
             merged[event.id] = event
@@ -98,7 +93,7 @@ final class EventStore: ObservableObject {
             .filter { $0.groupId == identity.groupId }
             .sorted { $0.fecha > $1.fecha }
 
-        eventos = result
+        events = result
         persistir()
     }
 
@@ -107,29 +102,29 @@ final class EventStore: ObservableObject {
             let data = defaults?.data(forKey: "eventos_cerveza"),
             let decoded = try? JSONDecoder().decode([DrinkEvent].self, from: data)
         else {
-            eventos = []
+            events = []
             return
         }
-        eventos = decoded.filter { $0.groupId == identity.groupId }
+        events = decoded.filter { $0.groupId == identity.groupId }
     }
 
     var total: Int {
-        eventos.count
+        events.count
     }
 
     var porTipo: [DrinkType: Int] {
-        Dictionary(grouping: eventos, by: { $0.tipo })
+        Dictionary(grouping: events, by: { $0.tipo })
             .mapValues { $0.count }
     }
 
     var ordenados: [DrinkEvent] {
-        eventos.sorted { $0.fecha > $1.fecha }
+        events.sorted { $0.fecha > $1.fecha }
     }
 
     // MARK: - Persistence
 
     private func persistir() {
-        let data = try? JSONEncoder().encode(eventos)
+        let data = try? JSONEncoder().encode(events)
         defaults?.set(data, forKey: "eventos_cerveza")
         defaults?.set(Date(), forKey: "ultima_cerveza")
     }
@@ -137,7 +132,7 @@ final class EventStore: ObservableObject {
     // MARK: - Última bebida
 
     var ultimaCerveza: Date? {
-        eventos.max(by: { $0.fecha < $1.fecha })?.fecha
+        events.max(by: { $0.fecha < $1.fecha })?.fecha
     }
 
     func textoUltimaCerveza(_ date: Date) -> String {
@@ -152,6 +147,13 @@ final class EventStore: ObservableObject {
             formatter.timeStyle = .short
             return formatter.string(from: date)
         }
+    }
+    // MARK: - Reset (logout)
+
+    func reset() {
+        events = []
+        isLoading = false
+        error = nil
     }
 }
 

@@ -1,8 +1,9 @@
 import Foundation
+import Combine
+import Supabase
 
 @MainActor
-final class IdentityStore {
-
+final class IdentityStore: ObservableObject {
     static let shared = IdentityStore()
 
     private let defaults: UserDefaults?
@@ -66,3 +67,4 @@ final class IdentityStore {
         return self.userId == uuid
     }
 }
+
