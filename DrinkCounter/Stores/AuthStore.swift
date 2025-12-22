@@ -4,11 +4,23 @@ import Supabase
 
 @MainActor
 final class AuthStore: ObservableObject {
-
     static let shared = AuthStore()
 
     @Published private(set) var userId: UUID?
     @Published private(set) var state: AuthState = .loading
+
+    var email: String? {
+        switch state {
+        case .authenticated:
+            return client.auth.currentUser?.email
+        default:
+            return nil
+        }
+    }
+
+    var isAnonymous: Bool {
+        client.auth.currentUser?.isAnonymous ?? false
+    }
 
     private let client = SupabaseClientStore.shared.client
 
@@ -99,5 +111,11 @@ final class AuthStore: ObservableObject {
         } catch {
             state = .error(error.localizedDescription)
         }
+    }
+
+    func logout() async throws {
+        try await client.auth.signOut()
+        IdentityStore.shared.clearUser()
+        state = .unauthenticated
     }
 }

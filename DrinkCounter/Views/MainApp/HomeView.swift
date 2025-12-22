@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct MainAppView: View {
+struct HomeView: View {
     @StateObject private var store = EventStore()
 
     @State private var bebidaSeleccionada: DrinkType = .beer
@@ -33,7 +33,7 @@ struct MainAppView: View {
     var body: some View {
         NavigationStack {
             content
-                .navigationTitle("DrinkCounter")
+                .navigationTitle("Añadir")
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button {

@@ -11,6 +11,8 @@ import WidgetKit
 import Supabase
 
 final class EventStore: ObservableObject {
+    static let shared = EventStore()
+    
     @Published private(set) var eventos: [DrinkEvent] = []
     private let identity = IdentityStore.shared
     private let supabase = SupabaseClientStore.shared.client
