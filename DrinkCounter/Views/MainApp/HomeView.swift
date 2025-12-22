@@ -52,7 +52,7 @@ struct HomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(spacing: 24) {
-                    Text(bebidaSeleccionada.icono)
+                    Text(bebidaSeleccionada.icon)
                         .font(.system(size: 80))
 
                     Button {
@@ -63,18 +63,18 @@ struct HomeView: View {
                             .foregroundStyle(.secondary)
                     }
 
-                    Text("Total: \(store.total)")
+                    Text("Total: \(store.totalMine)")
                         .font(.largeTitle)
                         .fontWeight(.bold)
 
                     VStack(spacing: 8) {
-                        ForEach(DrinkType.allCases, id: \.self) { tipo in
-                            let count = store.porTipo[tipo, default: 0]
+                        ForEach(DrinkType.allCases, id: \.self) { type in
+                            let count = store.byTypeMine[type, default: 0]
 
                             if count > 0 {
                                 HStack {
-                                    Text(tipo.icono)
-                                    Text(tipo.rawValue.capitalized)
+                                    Text(type.icon)
+                                    Text(type.rawValue.capitalized)
                                     Spacer()
                                     Text("\(count)")
                                         .fontWeight(.bold)
@@ -83,8 +83,8 @@ struct HomeView: View {
                         }
                     }
 
-                    if let ultima = store.ultimaCerveza {
-                        Text(store.textoUltimaCerveza(ultima))
+                    if let ultima = store.lastDrink {
+                        Text(store.lastDrinkText(ultima))
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
@@ -102,7 +102,7 @@ struct HomeView: View {
                     Button {
                         store.add(tipo: bebidaSeleccionada, origen: "app")
                     } label: {
-                        Text("+1 \(bebidaSeleccionada.icono)")
+                        Text("+1 \(bebidaSeleccionada.icon)")
                             .font(.title2)
                             .padding()
                             .frame(maxWidth: .infinity)
@@ -128,7 +128,7 @@ struct HomeView: View {
 
                         Button("Crear grupo nuevo") {
                             let _ = identity.createNewGroup()
-                            store.cargar()
+                            store.load()
                             showGroupSheet = false
                         }
                         .buttonStyle(.borderedProminent)
@@ -141,7 +141,7 @@ struct HomeView: View {
                         Button("Unirse a grupo") {
                             guard !joinGroupId.isEmpty else { return }
                             identity.joinGroup(id: joinGroupId)
-                            store.cargar()
+                            store.load()
                             joinGroupId = ""
                             showGroupSheet = false
                         }
@@ -153,7 +153,7 @@ struct HomeView: View {
                 }
                 .padding()
 
-                if !store.ordenados.isEmpty {
+                if !store.ordered.isEmpty {
                     Divider()
 
                     Text("Historial")
@@ -162,26 +162,26 @@ struct HomeView: View {
 
                     // Use a LazyVStack to present list-like content inside ScrollView
                     LazyVStack(spacing: 0) {
-                        ForEach(store.ordenados) { evento in
+                        ForEach(store.ordered) { evento in
                             HStack(spacing: 12) {
-                                Text(evento.tipo.icono)
+                                Text(evento.type.icon)
                                     .font(.title2)
 
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(evento.tipo.rawValue.capitalized)
+                                    Text(evento.type.rawValue.capitalized)
                                         .fontWeight(.medium)
 
-                                    Text(evento.fecha, style: .time)
+                                    Text(evento.date, style: .time)
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
-                                    Text("Autor: \(evento.autorDisplay(currentUserId: identity.userId ?? UUID()))")
+                                    Text("Autor: \(evento.authorDisplay(currentUserId: identity.userId ?? UUID()))")
                                         .font(.caption2)
                                         .foregroundStyle(.secondary)
                                 }
 
                                 Spacer()
 
-                                Text(evento.origen)
+                                Text(evento.origin)
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
@@ -199,3 +199,4 @@ struct HomeView: View {
 #Preview {
     MainAppView()
 }
+

@@ -9,9 +9,9 @@ import Foundation
 // MARK: - Modelo de evento
 struct DrinkEvent: Codable, Identifiable {
     let id: UUID
-    let fecha: Date
-    let tipo: DrinkType
-    let origen: String   // "app" o "widget"
+    let date: Date
+    let type: DrinkType
+    let origin: String   // "app" o "widget"
 
     // Modo grupo (online)
     let userId: UUID
@@ -35,7 +35,7 @@ public enum DrinkType: String, Codable, CaseIterable, Sendable {
     //case other
 }
 extension DrinkType {
-    var icono: String {
+    var icon: String {
         switch self {
         case .beer: return "🍺"
         case .wine: return "🍷"
@@ -53,7 +53,7 @@ extension DrinkType {
 }
 
 extension DrinkEvent {
-    func autorDisplay(currentUserId: UUID) -> String {
+    func authorDisplay(currentUserId: UUID) -> String {
         userId == currentUserId ? "Yo" : userId.uuidString
     }
 }

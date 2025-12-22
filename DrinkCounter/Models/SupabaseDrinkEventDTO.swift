@@ -4,9 +4,9 @@ import Foundation
 // Representa exactamente una fila de la tabla `drink_events`
 struct SupabaseDrinkEventDTO: Decodable {
     let id: UUID
-    let fecha: String
-    let tipo: String
-    let origen: String
+    let date: String
+    let type: String
+    let origin: String
     let user_id: UUID
     let group_id: String
 }
@@ -14,17 +14,17 @@ struct SupabaseDrinkEventDTO: Decodable {
 // MARK: - Mapping a modelo de dominio
 extension SupabaseDrinkEventDTO {
     func toDrinkEvent() -> DrinkEvent? {
-        guard let date = ISO8601DateFormatter().date(from: fecha),
-              let drinkType = DrinkType(rawValue: tipo)
+        guard let date = ISO8601DateFormatter().date(from: date),
+              let drinkType = DrinkType(rawValue: type)
         else {
             return nil
         }
 
         return DrinkEvent(
             id: id,
-            fecha: date,
-            tipo: drinkType,
-            origen: origen,
+            date: date,
+            type: drinkType,
+            origin: origin,
             userId: user_id,
             groupId: group_id
         )

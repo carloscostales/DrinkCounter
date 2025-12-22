@@ -7,15 +7,16 @@ final class EventStore: ObservableObject {
     static let shared = EventStore()
     
     @Published private(set) var events: [DrinkEvent] = []
+    @Published private(set) var eventsMine: [DrinkEvent] = []
     @Published private(set) var isLoading = false
     @Published private(set) var error: String?
+    
     private let identity = IdentityStore.shared
     private let supabase = SupabaseClientStore.shared.client
-
     private let defaults = UserDefaults(suiteName: "group.com.kungfukarlo.drinkcounter")
 
     init() {
-        cargar()
+        load()
         Task {
             await fetchRemoteEvents()
         }
@@ -32,14 +33,15 @@ final class EventStore: ObservableObject {
         let groupId = identity.groupId
         let event = DrinkEvent(
             id: UUID(),
-            fecha: Date(),
-            tipo: tipo,
-            origen: origen,
+            date: Date(),
+            type: tipo,
+            origin: origen,
             userId: userId,
             groupId: groupId
         )
 
         events.append(event)
+        recomputeDerivedState()
         persistir()
 
         // Insert remoto (modo grupo online - Supabase)
@@ -49,9 +51,9 @@ final class EventStore: ObservableObject {
                     .from("drink_events")
                     .insert([
                         "id": event.id.uuidString,
-                        "fecha": event.fecha.ISO8601Format(),
-                        "tipo": event.tipo.rawValue,
-                        "origen": event.origen,
+                        "date": event.date.ISO8601Format(),
+                        "type": event.type.rawValue,
+                        "origin": event.origin,
                         "user_id": event.userId.uuidString,
                         "group_id": event.groupId
                     ])
@@ -91,51 +93,62 @@ final class EventStore: ObservableObject {
 
         let result = Array(merged.values)
             .filter { $0.groupId == identity.groupId }
-            .sorted { $0.fecha > $1.fecha }
+            .sorted { $0.date > $1.date }
 
         events = result
+        recomputeDerivedState()
         persistir()
     }
 
-    func cargar() {
+    func load() {
         guard
-            let data = defaults?.data(forKey: "eventos_cerveza"),
+            let data = defaults?.data(forKey: "drink_events"),
             let decoded = try? JSONDecoder().decode([DrinkEvent].self, from: data)
         else {
             events = []
             return
         }
         events = decoded.filter { $0.groupId == identity.groupId }
+        recomputeDerivedState()
     }
 
     var total: Int {
         events.count
     }
+    
+    var totalMine: Int {
+        events.count(where: { $0.userId == identity.userId })
+    }
 
-    var porTipo: [DrinkType: Int] {
-        Dictionary(grouping: events, by: { $0.tipo })
+    var byType: [DrinkType: Int] {
+        Dictionary(grouping: events, by: { $0.type })
+            .mapValues { $0.count }
+    }
+    
+    var byTypeMine: [DrinkType: Int] {
+        Dictionary(grouping: eventsMine, by: { $0.type })
             .mapValues { $0.count }
     }
 
-    var ordenados: [DrinkEvent] {
-        events.sorted { $0.fecha > $1.fecha }
+    var ordered: [DrinkEvent] {
+        events.sorted { $0.date > $1.date }
     }
 
     // MARK: - Persistence
 
     private func persistir() {
         let data = try? JSONEncoder().encode(events)
-        defaults?.set(data, forKey: "eventos_cerveza")
-        defaults?.set(Date(), forKey: "ultima_cerveza")
+        defaults?.set(data, forKey: "drink_events")
+        defaults?.set(Date(), forKey: "last_drink")
     }
     
     // MARK: - Última bebida
 
-    var ultimaCerveza: Date? {
-        events.max(by: { $0.fecha < $1.fecha })?.fecha
+    var lastDrink: Date? {
+        events.max(by: { $0.date < $1.date })?.date
     }
 
-    func textoUltimaCerveza(_ date: Date) -> String {
+    func lastDrinkText(_ date: Date) -> String {
         let minutos = Int(Date().timeIntervalSince(date) / 60)
 
         if minutos < 1 {
@@ -152,8 +165,18 @@ final class EventStore: ObservableObject {
 
     func reset() {
         events = []
+        eventsMine = []
         isLoading = false
         error = nil
+    }
+    
+    private func recomputeDerivedState() {
+        guard let userId = identity.userId else {
+            eventsMine = []
+            return
+        }
+
+        eventsMine = events.filter { $0.userId == userId }
     }
 }
 
