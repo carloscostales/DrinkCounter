@@ -18,3 +18,9 @@ struct SupabaseLeaderboardEntryDTO: Decodable {
     let user_id: UUID
     let total_drinks: Int
 }
+
+extension LeaderboardEntry {
+    func authorDisplay(currentUserId: UUID) -> String {
+        userId == currentUserId ? "Yo" : userId.uuidString
+    }
+}

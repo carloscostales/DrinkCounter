@@ -58,7 +58,7 @@ struct HomeView: View {
                     Button {
                         showGroupSheet = true
                     } label: {
-                        Text("Grupo: \(identity.groupId.prefix(6))")
+                        Text("Grupo: \(identity.groupId.uuidString.prefix(6))")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -119,7 +119,7 @@ struct HomeView: View {
                             .fontWeight(.bold)
 
                         Text("Tu grupo actual:")
-                        Text(identity.groupId)
+                        Text(identity.groupId.uuidString)
                             .font(.footnote)
                             .multilineTextAlignment(.center)
                             .textSelection(.enabled)

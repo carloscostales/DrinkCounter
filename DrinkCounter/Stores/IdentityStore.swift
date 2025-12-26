@@ -36,13 +36,16 @@ final class IdentityStore: ObservableObject {
 
     // MARK: - Group (esto está bien)
 
-    var groupId: String {
-        if let existing = defaults?.string(forKey: groupIdKey) {
-            return existing
+    var groupId: UUID {
+        if
+            let stored = defaults?.string(forKey: groupIdKey),
+            let uuid = UUID(uuidString: stored)
+        {
+            return uuid
         }
 
-        let newGroupId = UUID().uuidString
-        defaults?.set(newGroupId, forKey: groupIdKey)
+        let newGroupId = UUID()
+        defaults?.set(newGroupId.uuidString, forKey: groupIdKey)
         return newGroupId
     }
 

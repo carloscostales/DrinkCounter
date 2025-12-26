@@ -66,36 +66,22 @@
             endingLineNumber = "83"
             landmarkName = "fetchRemoteEvents()"
             landmarkType = "7">
-            <Locations>
-               <Location
-                  uuid = "278E74B9-E513-45C4-A031-92CC47D860C0 - e8bfd6822b0a2bf5"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "(4) suspend resume partial function for DrinkCounter.EventStore.fetchRemoteEvents() async -&gt; ()"
-                  moduleName = "DrinkCounter.debug.dylib"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/carloscostales/Documents/projects/DrinkCounter/DrinkCounter/Stores/EventStore.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "81"
-                  endingLineNumber = "81">
-               </Location>
-               <Location
-                  uuid = "278E74B9-E513-45C4-A031-92CC47D860C0 - e8bfd6822b0a2bb7"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "(4) suspend resume partial function for DrinkCounter.EventStore.fetchRemoteEvents() async -&gt; ()"
-                  moduleName = "DrinkCounter.debug.dylib"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/carloscostales/Documents/projects/DrinkCounter/DrinkCounter/Stores/EventStore.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "83"
-                  endingLineNumber = "83">
-               </Location>
-            </Locations>
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "20D9536A-9CE7-468D-8436-42D64BB867E2"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "DrinkCounter/Repository/LeaderboardRepository.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "18"
+            endingLineNumber = "18"
+            landmarkName = "fetchLeaderboard(filter:)"
+            landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>
    </Breakpoints>

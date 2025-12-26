@@ -1,16 +1,17 @@
 import Supabase
 
 protocol LeaderboardRepository {
-    func fetchLeaderboard() async throws -> [LeaderboardEntry]
+    func fetchLeaderboard(filter: LeaderboardFilter) async throws -> [LeaderboardEntry]
 }
 
 final class SupabaseLeaderboardRepository: LeaderboardRepository {
     private let client = SupabaseClientStore.shared.client
+    
+    func fetchLeaderboard(filter: LeaderboardFilter) async throws -> [LeaderboardEntry] {
+        let params = LeaderboardRPCParams(filter: filter)
 
-    func fetchLeaderboard() async throws -> [LeaderboardEntry] {
         let dtos: [SupabaseLeaderboardEntryDTO] = try await client
-            .from("drink_leaderboard")
-            .select()
+            .rpc("drink_leaderboard", params: params)
             .execute()
             .value
 

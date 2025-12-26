@@ -15,7 +15,7 @@ struct DrinkEvent: Codable, Identifiable {
 
     // Modo grupo (online)
     let userId: UUID
-    let groupId: String
+    let groupId: UUID
 }
 
 /// Represents the type/category of a drink event.
@@ -34,6 +34,7 @@ public enum DrinkType: String, Codable, CaseIterable, Sendable {
     //case milk
     //case other
 }
+
 extension DrinkType {
     var icon: String {
         switch self {

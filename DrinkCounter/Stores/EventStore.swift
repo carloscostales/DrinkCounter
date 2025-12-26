@@ -55,7 +55,7 @@ final class EventStore: ObservableObject {
                         "type": event.type.rawValue,
                         "origin": event.origin,
                         "user_id": event.userId.uuidString,
-                        "group_id": event.groupId
+                        "group_id": event.groupId.uuidString
                     ])
                     .execute()
             } catch {

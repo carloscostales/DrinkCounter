@@ -8,7 +8,7 @@ struct SupabaseDrinkEventDTO: Decodable {
     let type: String
     let origin: String
     let user_id: UUID
-    let group_id: String
+    let group_id: UUID
 }
 
 // MARK: - Mapping a modelo de dominio
